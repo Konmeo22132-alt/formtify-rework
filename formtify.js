@@ -976,3 +976,7 @@ const setupHandlers = () => {
 
     log("Formify Pro v13.0 - COMPLETELY REMADE");
 })();
+
+
+// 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
+// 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
