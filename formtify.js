@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Formify Pro
-// @version      15.1.0
-// @description  AI-powered Google Forms solver
+// @version      1.0.0.0.0.0.0.0.0.0.0.0.0.0.0
+// @description  TOI LA GAY!
 // @author       rohitaryal
 // @license      MIT
 // @grant        GM_addStyle
@@ -10,138 +10,430 @@
 // @icon         https://www.google.com/s2/favicons?sz=64&domain=docs.google.com
 // ==/UserScript==
 
-GM_addStyle(`
-*{margin:0;padding:0;box-sizing:border-box}
-.fp-wrap{position:fixed;top:20px;right:20px;width:440px;max-height:90vh;background:#fff;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);z-index:999999;display:none;flex-direction:column;overflow:hidden;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif}
-.fp-wrap.on{display:flex}
-.fp-head{background:linear-gradient(135deg,#667eea,#764ba2);padding:18px 20px;cursor:move;user-select:none;display:flex;align-items:center;justify-content:space-between}
-.fp-head-title{color:#fff;font-size:18px;font-weight:700;display:flex;align-items:center;gap:10px}
-.fp-head-icon{width:28px;height:28px;background:rgba(255,255,255,.2);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px}
-.fp-close{background:rgba(255,255,255,.2);border:none;color:#fff;width:30px;height:30px;border-radius:8px;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center}
-.fp-close:hover{background:rgba(255,255,255,.35)}
-.fp-body{flex:1;overflow-y:auto;padding:20px}
-.fp-body::-webkit-scrollbar{width:6px}
-.fp-body::-webkit-scrollbar-thumb{background:#667eea;border-radius:3px}
-.fp-group{margin-bottom:20px}
-.fp-label{display:block;font-size:11px;font-weight:700;color:#6b7280;margin-bottom:6px;text-transform:uppercase;letter-spacing:.6px}
-.fp-input,.fp-select{width:100%;padding:10px 14px;border:2px solid #e5e7eb;border-radius:10px;font-size:14px;transition:border .2s;background:#fff;outline:none}
-.fp-input:focus,.fp-select:focus{border-color:#667eea;box-shadow:0 0 0 3px rgba(102,126,234,.1)}
-.fp-textarea{width:100%;min-height:130px;padding:10px 14px;border:2px solid #e5e7eb;border-radius:10px;font-size:12px;font-family:'Courier New',monospace;resize:vertical;background:#f9fafb;outline:none;transition:border .2s}
-.fp-textarea:focus{border-color:#667eea;background:#fff}
-.fp-textarea[readonly]{background:#f3f4f6;cursor:not-allowed}
-.fp-btn{width:100%;padding:11px;border:none;border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .25s;margin-top:8px}
-.fp-btn-blue{background:linear-gradient(135deg,#667eea,#764ba2);color:#fff;box-shadow:0 4px 12px rgba(102,126,234,.3)}
-.fp-btn-blue:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(102,126,234,.4)}
-.fp-btn-green{background:linear-gradient(135deg,#10b981,#059669);color:#fff;box-shadow:0 4px 12px rgba(16,185,129,.3)}
-.fp-btn-green:hover{transform:translateY(-2px);box-shadow:0 6px 18px rgba(16,185,129,.4)}
-.fp-btn:disabled{opacity:.5;cursor:not-allowed;transform:none!important}
-.fp-status{padding:10px 14px;border-radius:10px;font-size:13px;margin-bottom:12px;display:none;align-items:center;gap:8px}
-.fp-status.on{display:flex}
-.fp-status.s{background:#d1fae5;color:#065f46;border-left:4px solid #10b981}
-.fp-status.e{background:#fee2e2;color:#991b1b;border-left:4px solid #ef4444}
-.fp-status.i{background:#dbeafe;color:#1e40af;border-left:4px solid #3b82f6}
-.fp-status.w{background:#fef3c7;color:#92400e;border-left:4px solid #f59e0b}
-.fp-badge{background:#ede9fe;color:#5b21b6;padding:6px 10px;border-radius:8px;font-size:11px;font-weight:700;text-align:center;margin-bottom:10px}
-.fp-divider{height:1px;background:linear-gradient(90deg,transparent,#e5e7eb,transparent);margin:18px 0}
-.fp-section{font-size:14px;font-weight:700;color:#111827;margin-bottom:14px;display:flex;align-items:center;gap:8px}
-.fp-spin{border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;width:14px;height:14px;animation:spin .7s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-`);
+const css = `
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-const store = {
-    get: k => { try { return JSON.parse(localStorage.getItem('fp') || '{}')[k] ?? null } catch { return null } },
-    set: (k, v) => { try { const s = JSON.parse(localStorage.getItem('fp') || '{}'); s[k] = v; localStorage.setItem('fp', JSON.stringify(s)) } catch {} }
+.fp {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    width: 420px;
+    max-height: 90vh;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+    z-index: 999999;
+    display: none;
+    flex-direction: column;
+    overflow: hidden;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
+.fp.on { display: flex; }
+
+.fp-h {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    padding: 16px 20px;
+    cursor: move;
+    user-select: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.fp-ht {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.fp-hi {
+    width: 26px;
+    height: 26px;
+    background: rgba(255,255,255,0.2);
+    border-radius: 7px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+}
+
+.fp-x {
+    background: rgba(255,255,255,0.2);
+    border: none;
+    color: #fff;
+    width: 28px;
+    height: 28px;
+    border-radius: 7px;
+    cursor: pointer;
+    font-size: 17px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.fp-x:hover { background: rgba(255,255,255,0.35); }
+
+.fp-b {
+    flex: 1;
+    overflow-y: auto;
+    padding: 18px;
+}
+
+.fp-b::-webkit-scrollbar { width: 5px; }
+.fp-b::-webkit-scrollbar-thumb {
+    background: #667eea;
+    border-radius: 3px;
+}
+
+.fp-g { margin-bottom: 18px; }
+
+.fp-l {
+    display: block;
+    font-size: 11px;
+    font-weight: 700;
+    color: #6b7280;
+    margin-bottom: 5px;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+}
+
+.fp-i, .fp-s {
+    width: 100%;
+    padding: 9px 13px;
+    border: 2px solid #e5e7eb;
+    border-radius: 9px;
+    font-size: 13px;
+    transition: border 0.2s;
+    background: #fff;
+    outline: none;
+}
+
+.fp-i:focus, .fp-s:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.1);
+}
+
+.fp-ta {
+    width: 100%;
+    min-height: 110px;
+    padding: 9px 13px;
+    border: 2px solid #e5e7eb;
+    border-radius: 9px;
+    font-size: 12px;
+    font-family: 'Courier New', monospace;
+    resize: vertical;
+    background: #f9fafb;
+    outline: none;
+    transition: border 0.2s;
+}
+
+.fp-ta:focus {
+    border-color: #667eea;
+    background: #fff;
+}
+
+.fp-ta[readonly] {
+    background: #f3f4f6;
+    cursor: not-allowed;
+}
+
+.fp-btn {
+    width: 100%;
+    padding: 10px;
+    border: none;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    transition: all 0.25s;
+    margin-top: 7px;
+}
+
+.fp-bp {
+    background: linear-gradient(135deg, #667eea, #764ba2);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(102,126,234,0.3);
+}
+
+.fp-bp:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(102,126,234,0.4);
+}
+
+.fp-bg {
+    background: linear-gradient(135deg, #10b981, #059669);
+    color: #fff;
+    box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+}
+
+.fp-bg:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(16,185,129,0.4);
+}
+
+.fp-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+}
+
+.fp-st {
+    padding: 9px 13px;
+    border-radius: 9px;
+    font-size: 12px;
+    margin-bottom: 10px;
+    display: none;
+    align-items: center;
+    gap: 7px;
+}
+
+.fp-st.on { display: flex; }
+.fp-st.s { background: #d1fae5; color: #065f46; border-left: 4px solid #10b981; }
+.fp-st.e { background: #fee2e2; color: #991b1b; border-left: 4px solid #ef4444; }
+.fp-st.i { background: #dbeafe; color: #1e40af; border-left: 4px solid #3b82f6; }
+.fp-st.w { background: #fef3c7; color: #92400e; border-left: 4px solid #f59e0b; }
+
+.fp-badge {
+    background: #ede9fe;
+    color: #5b21b6;
+    padding: 5px 9px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 9px;
+}
+
+.fp-div {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #e5e7eb, transparent);
+    margin: 16px 0;
+}
+
+.fp-sec {
+    font-size: 13px;
+    font-weight: 700;
+    color: #111827;
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.fp-spin {
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    width: 13px;
+    height: 13px;
+    animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+`;
+
+const storageManager = {
+    get: (key) => {
+        try {
+            const data = JSON.parse(localStorage.getItem('fp') || '{}');
+            return data[key] ?? null;
+        } catch {
+            return null;
+        }
+    },
+    set: (key, value) => {
+        try {
+            const data = JSON.parse(localStorage.getItem('fp') || '{}');
+            data[key] = value;
+            localStorage.setItem('fp', JSON.stringify(data));
+        } catch (error) {
+            console.error(error);
+        }
+    }
 };
 
-const norm = t => t ? t.toString().replace(/\u00A0/g, ' ').replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase() : '';
+const normalizeText = (text) => {
+    if (!text) return '';
+    return text.toString()
+        .normalize('NFC')
+        .replace(/[\u200B-\u200D\uFEFF]/g, '')
+        .replace(/\u00A0/g, ' ')
+        .replace(/[\r\n\t]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .toLowerCase();
+};
 
-const safeClick = el => {
-    if (!el) return false;
+const dispatchSafeClick = (element) => {
+    if (!element) return false;
     try {
-        ['mousedown', 'mouseup', 'click'].forEach(ev =>
-            el.dispatchEvent(new MouseEvent(ev, { bubbles: true, cancelable: true, view: window }))
-        );
+        element.click();
+        const eventTypes = ['mousedown', 'mouseup', 'click'];
+        eventTypes.forEach(eventType => {
+            element.dispatchEvent(new MouseEvent(eventType, {
+                bubbles: true,
+                cancelable: true,
+                view: window
+            }));
+        });
         return true;
-    } catch { return false }
+    } catch {
+        return false;
+    }
+};
+
+const createElement = (tag, className, textContent) => {
+    const element = document.createElement(tag);
+    if (className) element.className = className;
+    if (textContent !== undefined) element.textContent = textContent;
+    return element;
 };
 
 const parseQuestions = () => {
-    const qs = [];
-    let idx = 0;
+    const parsedQuestions = [];
+    let questionIndex = 0;
 
-    document.querySelectorAll('.Qr7Oae[role="listitem"]').forEach(c => {
-        const heading = c.querySelector('[role="heading"]');
-        if (!heading) return;
-        const text = heading.textContent.trim();
+    const containers = document.querySelectorAll('.Qr7Oae[role="listitem"]');
+    containers.forEach(container => {
+        const headingElement = container.querySelector('[role="heading"]');
+        if (!headingElement) return;
+        
+        const questionText = headingElement.textContent.trim();
+        const allRadioGroups = container.querySelectorAll('div[role="radiogroup"]');
 
-        const allGroups = c.querySelectorAll('div[role="radiogroup"]');
-
-        if (allGroups.length > 1) {
-            const cols = [];
-            allGroups[0].querySelectorAll('div[role="radio"]').forEach(r => {
-                const parts = (r.getAttribute('aria-label') || '').split(',');
-                if (parts.length >= 2) { const col = parts[1].trim(); if (col && !cols.includes(col)) cols.push(col); }
+        if (allRadioGroups.length > 1) {
+            const columns = [];
+            const firstGroupRadios = allRadioGroups[0].querySelectorAll('div[role="radio"]');
+            
+            firstGroupRadios.forEach(radio => {
+                const parts = (radio.getAttribute('aria-label') || '').split(',');
+                if (parts.length >= 2) {
+                    const colName = parts[1].trim();
+                    if (colName && !columns.includes(colName)) columns.push(colName);
+                }
             });
-            allGroups.forEach(group => {
-                const fr = group.querySelector('div[role="radio"]');
-                if (!fr) return;
-                const parts = (fr.getAttribute('aria-label') || '').split(',');
-                const row = parts[0]?.trim();
-                if (row && !qs.find(q => q.gridRow === row && q.originalQ === text)) {
-                    qs.push({ id: idx++, question: `${text} → ${row}`, type: 'grid_row', options: cols, gridRow: row, originalQ: text });
+
+            allRadioGroups.forEach(group => {
+                const firstRadio = group.querySelector('div[role="radio"]');
+                if (!firstRadio) return;
+                
+                const rowName = (firstRadio.getAttribute('aria-label') || '').split(',')[0]?.trim();
+                const isDuplicate = parsedQuestions.find(q => q.gridRow === rowName && q.originalQ === questionText);
+                
+                if (rowName && !isDuplicate) {
+                    parsedQuestions.push({
+                        id: questionIndex++,
+                        question: `${questionText} → ${rowName}`,
+                        type: 'grid_row',
+                        options: columns,
+                        gridRow: rowName,
+                        originalQ: questionText,
+                        _container: group
+                    });
                 }
             });
             return;
         }
 
-        const radioGroup = c.querySelector('div[role="radiogroup"]');
-        const checkboxes = c.querySelectorAll('div[role="checkbox"]');
-        const textInput = c.querySelector('input[type="text"]');
-        const textArea = c.querySelector('textarea');
+        const radioGroup = container.querySelector('div[role="radiogroup"]');
+        const checkboxes = container.querySelectorAll('div[role="checkbox"]');
+        const textInput = container.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"])');
+        const textArea = container.querySelector('textarea');
 
         if (radioGroup) {
-            const opts = [];
-            radioGroup.querySelectorAll('div[role="radio"]').forEach(r => {
-                const v = r.getAttribute('data-value') || r.getAttribute('aria-label') || '';
-                if (v) opts.push(v);
+            const options = [];
+            radioGroup.querySelectorAll('div[role="radio"]').forEach(radio => {
+                const val = radio.getAttribute('data-value') || radio.getAttribute('aria-label') || '';
+                if (val) options.push(val);
             });
-            qs.push({ id: idx++, question: text, type: 'radio', options: opts });
+            parsedQuestions.push({ 
+                id: questionIndex++, 
+                question: questionText, 
+                type: 'radio', 
+                options: options,
+                _container: radioGroup 
+            });
         } else if (checkboxes.length > 0) {
-            const opts = [];
-            checkboxes.forEach(cb => { const v = cb.getAttribute('data-value') || cb.getAttribute('aria-label') || ''; if (v) opts.push(v); });
-            qs.push({ id: idx++, question: text, type: 'checkbox', options: opts });
+            const options = [];
+            checkboxes.forEach(cb => {
+                const val = cb.getAttribute('data-value') || cb.getAttribute('aria-label') || '';
+                if (val) options.push(val);
+            });
+            parsedQuestions.push({ 
+                id: questionIndex++, 
+                question: questionText, 
+                type: 'checkbox', 
+                options: options,
+                _container: container 
+            });
         } else if (textInput || textArea) {
-            qs.push({ id: idx++, question: text, type: 'text', options: [] });
+            parsedQuestions.push({ 
+                id: questionIndex++, 
+                question: questionText, 
+                type: 'text', 
+                options: [],
+                _container: container 
+            });
         }
     });
 
-    document.querySelectorAll('div.E2qMtb').forEach(block => {
+    const gridBlocks = document.querySelectorAll('div.E2qMtb');
+    gridBlocks.forEach(block => {
         block.querySelectorAll('div[role="radiogroup"]').forEach(group => {
             const qText = group.getAttribute('aria-label') || '';
             if (!qText) return;
-
-            const realRadios = [...group.querySelectorAll('div[role="radio"]')]
+            
+            const activeRadios = Array.from(group.querySelectorAll('div[role="radio"]'))
                 .filter(r => r.getAttribute('data-value') && !r.hasAttribute('aria-disabled'));
-            if (realRadios.length === 0) return;
-
-            const opts = [...new Set(realRadios.map(r => r.getAttribute('data-value').trim()).filter(Boolean))];
-            qs.push({ id: idx++, question: qText, type: 'column_grid', options: opts, _aria: qText });
+            
+            if (activeRadios.length === 0) return;
+            
+            const options = [...new Set(activeRadios.map(r => r.getAttribute('data-value').trim()).filter(Boolean))];
+            parsedQuestions.push({
+                id: questionIndex++,
+                question: qText,
+                type: 'column_grid',
+                options: options,
+                _aria: qText,
+                _container: group
+            });
         });
     });
 
-    return qs;
+    return parsedQuestions;
 };
 
-const buildPrompt = questions => {
-    const lines = questions.map(q => {
-        const t = { radio: 'r', checkbox: 'cb', text: 'tx', column_grid: 'cg', grid_row: 'gr' }[q.type] || 'tx';
-        const opts = q.options?.length ? `[${q.options.join('/')}]` : '';
-        return `${q.id}|${t}|${q.question}${opts ? '|' + opts : ''}`;
+const callGroqAPI = async (questions) => {
+    const apiKey = storageManager.get('apiKey');
+    const model = storageManager.get('model') || 'llama-3.3-70b-versatile';
+    
+    if (!apiKey) throw new Error('API key required');
+
+    const typeMapping = { radio: 'r', checkbox: 'cb', text: 'tx', column_grid: 'cg', grid_row: 'gr' };
+    
+    const formattedLines = questions.map(q => {
+        const shortType = typeMapping[q.type] || 'tx';
+        const optsString = q.options?.length ? `[${q.options.join('/')}]` : '';
+        return `${q.id}|${shortType}|${q.question}${optsString ? '|' + optsString : ''}`;
     }).join('\n');
 
-    const system = `Google Forms expert solver. Language: match questions.
+    const systemPrompt = `Google Forms expert solver. Match language of questions.
 Output: ONLY compact JSON array. No markdown. No explanation.
-Schema: [{"i":0,"a":"..."},...]
+Schema: [{"i":0,"a":"..."}]
 Types:
 - r (radio): string, EXACT match from options
 - cg (column grid): string, EXACT match from options
@@ -149,324 +441,371 @@ Types:
 - cb (checkbox): array of strings, EXACT match from options
 - tx (text): concise factual string
 Rules:
-- Answer EVERY id, output must have exactly ${questions.length} objects
-- Use knowledge to pick correct answer, not random
-- For true/false (Đúng/Sai or similar): reason carefully before picking
-- For ordered steps: pick the most logical/correct option
-- NEVER leave answer empty or null`;
+- Answer EVERY id. Output must have exactly ${questions.length} objects.
+- Use knowledge to pick correct answer logically.
+- For true/false: reason carefully.
+- NEVER leave answer empty or null.`;
 
-    const user = `Answer all ${questions.length} questions below.\nFormat: id|type|question|[options]\n\n${lines}\n\nJSON:`;
+    const userPrompt = `Answer all ${questions.length} questions.\nFormat: id|type|question|[options]\n\n${formattedLines}\n\nJSON:`;
 
-    return { system, user };
-};
-
-const callGroq = async questions => {
-    const apiKey = store.get('apiKey');
-    const model = store.get('model') || 'llama-3.3-70b-versatile';
-    if (!apiKey) throw new Error('API key required');
-
-    const { system, user } = buildPrompt(questions);
-
-    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+    const response = await fetch('https://api.groq.com/openai/v1/chat/completions', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+        headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${apiKey}`
+        },
         body: JSON.stringify({
-            model,
-            messages: [{ role: 'system', content: system }, { role: 'user', content: user }],
+            model: model,
+            messages: [
+                { role: 'system', content: systemPrompt },
+                { role: 'user', content: userPrompt }
+            ],
             temperature: 0.1,
             max_tokens: 4000
         })
     });
 
-    if (!res.ok) throw new Error(`Groq ${res.status}: ${await res.text()}`);
-    return res.json().then(d => d.choices[0].message.content);
-};
-
-const parseResponse = (raw, expected) => {
-    let s = raw.replace(/```json/gi, '').replace(/```/g, '').trim();
-    const a = s.indexOf('['), b = s.lastIndexOf(']');
-    if (a === -1 || b === -1) throw new Error('No JSON array in response');
-    s = s.slice(a, b + 1);
-
-    let parsed;
-    try { parsed = JSON.parse(s); }
-    catch {
-        s = s.replace(/,(\s*[}\]])/g, '$1').replace(/'/g, '"').replace(/\s+/g, ' ');
-        parsed = JSON.parse(s);
+    if (!response.ok) {
+        const errorText = await response.text();
+        throw new Error(`Groq Error ${response.status}: ${errorText}`);
     }
-
-    if (!Array.isArray(parsed)) throw new Error('Response not an array');
-
-    parsed = parsed.map(x => ({ id: x.id ?? x.i, answer: x.answer ?? x.a }));
-
-    if (parsed.length !== expected) console.warn(`[FP] Expected ${expected}, got ${parsed.length}`);
-
-    parsed.forEach((x, i) => {
-        if (x.id === undefined || x.answer === undefined) throw new Error(`Bad object at ${i}`);
-    });
-
-    return parsed;
+    
+    const data = await response.json();
+    return data.choices[0].message.content;
 };
 
-const autoFill = (questions, answers) => {
-    let filled = 0;
-    const map = Object.fromEntries(answers.map(a => [a.id, a.answer]));
-
-    questions.forEach(q => {
-        const answer = map[q.id];
-        if (answer === undefined || answer === null || answer === '') return;
-
-        if (q.type === 'column_grid') {
-            let group = null;
-            const aria = q._aria || q.question;
-
-            document.querySelectorAll('div.E2qMtb div[role="radiogroup"]').forEach(g => {
-                if (group) return;
-                if (g.getAttribute('aria-label') !== aria) return;
-                const hasReal = g.querySelector('div[role="radio"]:not([aria-disabled])');
-                if (hasReal) group = g;
-            });
-
-            if (!group) return;
-
-            const normAns = norm(answer);
-            for (const radio of group.querySelectorAll('div[role="radio"]:not([aria-disabled])')) {
-                if (norm(radio.getAttribute('data-value')) === normAns) {
-                    if (radio.getAttribute('aria-checked') !== 'true') safeClick(radio) && filled++;
-                    break;
-                }
-            }
-            return;
+const parseAIResponse = (rawResponse, expectedCount) => {
+    let cleanResponse = rawResponse.replace(/```json/gi, '').replace(/```/g, '').trim();
+    
+    const startIndex = cleanResponse.indexOf('[');
+    const endIndex = cleanResponse.lastIndexOf(']');
+    
+    if (startIndex === -1 || endIndex === -1) {
+        throw new Error('No JSON array found in response');
+    }
+    
+    cleanResponse = cleanResponse.slice(startIndex, endIndex + 1);
+    
+    let parsedData;
+    try {
+        parsedData = JSON.parse(cleanResponse);
+    } catch {
+        const fallbackClean = cleanResponse
+            .replace(/,(\s*[}\]])/g, '$1')
+            .replace(/'/g, '"')
+            .replace(/\s+/g, ' ');
+        parsedData = JSON.parse(fallbackClean);
+    }
+    
+    if (!Array.isArray(parsedData)) throw new Error('Response is not an array');
+    
+    parsedData = parsedData.map(item => ({
+        id: item.id ?? item.i,
+        answer: item.answer ?? item.a
+    }));
+    
+    parsedData.forEach((item, index) => {
+        if (item.id === undefined || item.answer === undefined) {
+            throw new Error(`Invalid object structure at index ${index}`);
         }
+    });
+    
+    return parsedData;
+};
 
-        const containers = document.querySelectorAll('.Qr7Oae[role="listitem"]');
-        let target = null;
-        const nq = norm(q.type === 'grid_row' ? q.originalQ : q.question);
+const executeAutoFill = (questions, answers) => {
+    let fillCount = 0;
+    const answerMap = Object.fromEntries(answers.map(a => [a.id, a.answer]));
 
-        for (const c of containers) {
-            const h = c.querySelector('[role="heading"]');
-            if (h && norm(h.textContent).includes(nq)) { target = c; break; }
+    questions.forEach(question => {
+        const targetAnswer = answerMap[question.id];
+        if (targetAnswer === undefined || targetAnswer === null || targetAnswer === '') return;
+
+        const targetContainer = question._container;
+        if (!targetContainer) return;
+
+        if (question.type === 'column_grid') {
+            const validRadios = targetContainer.querySelectorAll('div[role="radio"]:not([aria-disabled])');
+            for (const radio of validRadios) {
+                if (normalizeText(radio.getAttribute('data-value')) === normalizeText(targetAnswer)) {
+                    if (radio.getAttribute('aria-checked') !== 'true') {
+                        if (dispatchSafeClick(radio)) fillCount++;
+                    } else {
+                        fillCount++;
+                    }
+                    break;
+                }
+            }
         }
-        if (!target) return;
-
-        if (q.type === 'text') {
-            const inp = target.querySelector('input[type="text"],textarea');
-            if (inp) {
-                inp.value = answer;
-                inp.dispatchEvent(new Event('input', { bubbles: true }));
-                inp.dispatchEvent(new Event('change', { bubbles: true }));
-                filled++;
+        else if (question.type === 'text') {
+            const inputField = targetContainer.querySelector('input:not([type="hidden"]):not([type="radio"]):not([type="checkbox"]), textarea');
+            if (inputField) {
+                inputField.focus();
+                inputField.value = targetAnswer;
+                inputField.dispatchEvent(new Event('input', { bubbles: true }));
+                inputField.dispatchEvent(new Event('change', { bubbles: true }));
+                inputField.blur();
+                fillCount++;
             }
-        } else if (q.type === 'radio') {
-            const na = norm(answer);
-            for (const r of target.querySelectorAll('div[role="radio"]')) {
-                const dv = norm(r.getAttribute('data-value') || '');
-                const al = norm(r.getAttribute('aria-label') || '');
-                if (dv === na || al === na || al.endsWith(na)) {
-                    if (r.getAttribute('aria-checked') !== 'true' && safeClick(r)) filled++;
+        } 
+        else if (question.type === 'radio' || question.type === 'grid_row') {
+            const normalizedTarget = normalizeText(targetAnswer);
+            for (const radio of targetContainer.querySelectorAll('div[role="radio"]')) {
+                const dataVal = normalizeText(radio.getAttribute('data-value') || '');
+                const ariaLabel = normalizeText(radio.getAttribute('aria-label') || '');
+                
+                if (dataVal === normalizedTarget || ariaLabel === normalizedTarget || ariaLabel.endsWith(normalizedTarget)) {
+                    if (radio.getAttribute('aria-checked') !== 'true') {
+                        if (dispatchSafeClick(radio)) fillCount++;
+                    } else {
+                        fillCount++;
+                    }
                     break;
                 }
             }
-        } else if (q.type === 'grid_row') {
-            const na = norm(answer);
-            const nr = norm(q.gridRow);
-            for (const r of target.querySelectorAll('div[role="radio"]')) {
-                const al = norm(r.getAttribute('aria-label') || '');
-                const dv = norm(r.getAttribute('data-value') || '');
-                if (al.includes(nr) && (al.includes(na) || dv === na)) {
-                    if (r.getAttribute('aria-checked') !== 'true' && safeClick(r)) filled++;
-                    break;
-                }
-            }
-        } else if (q.type === 'checkbox') {
-            const arr = Array.isArray(answer) ? answer : [answer];
-            arr.forEach(ans => {
-                const na = norm(ans);
-                for (const cb of target.querySelectorAll('div[role="checkbox"]')) {
-                    const dv = norm(cb.getAttribute('data-value') || '');
-                    const al = norm(cb.getAttribute('aria-label') || '');
-                    if (dv === na || al === na || al.endsWith(na)) {
-                        if (cb.getAttribute('aria-checked') !== 'true' && safeClick(cb)) filled++;
+        } 
+        else if (question.type === 'checkbox') {
+            const answersArray = Array.isArray(targetAnswer) ? targetAnswer : [targetAnswer];
+            let checkedCount = 0;
+            
+            answersArray.forEach(singleAnswer => {
+                const normalizedAns = normalizeText(singleAnswer);
+                for (const checkbox of targetContainer.querySelectorAll('div[role="checkbox"]')) {
+                    const dataVal = normalizeText(checkbox.getAttribute('data-value') || '');
+                    const ariaLabel = normalizeText(checkbox.getAttribute('aria-label') || '');
+                    
+                    if (dataVal === normalizedAns || ariaLabel === normalizedAns || ariaLabel.endsWith(normalizedAns)) {
+                        if (checkbox.getAttribute('aria-checked') !== 'true') {
+                            if (dispatchSafeClick(checkbox)) checkedCount++;
+                        } else {
+                            checkedCount++;
+                        }
                         break;
                     }
                 }
             });
+            if (checkedCount > 0) fillCount++;
         }
     });
 
-    return filled;
+    return fillCount;
 };
 
-const mk = (tag, cls, text) => {
-    const el = document.createElement(tag);
-    if (cls) el.className = cls;
-    if (text !== undefined) el.textContent = text;
-    return el;
+const showStatusMessage = (message, typeClass) => {
+    const statusElement = document.getElementById('fp-st');
+    statusElement.className = `fp-st on ${typeClass}`;
+    statusElement.textContent = message;
+    
+    if (typeClass === 's') {
+        setTimeout(() => {
+            statusElement.className = 'fp-st';
+            statusElement.textContent = '';
+        }, 4000);
+    }
 };
 
-const buildUI = () => {
-    const wrap = mk('div', 'fp-wrap');
+let currentExtractedQuestions = [];
 
-    const head = mk('div', 'fp-head');
-    const headTitle = mk('div', 'fp-head-title');
-    headTitle.appendChild(mk('div', 'fp-head-icon', '🤖'));
-    headTitle.appendChild(mk('span', '', 'Formify Pro'));
-    const closeBtn = mk('button', 'fp-close', '×');
-    head.appendChild(headTitle);
-    head.appendChild(closeBtn);
+const initializeApp = () => {
+    GM_addStyle(css);
 
-    const body = mk('div', 'fp-body');
+    const wrapper = createElement('div', 'fp');
+    
+    const header = createElement('div', 'fp-h');
+    const headerTitleWrapper = createElement('div', 'fp-ht');
+    headerTitleWrapper.appendChild(createElement('div', 'fp-hi', '🤖'));
+    headerTitleWrapper.appendChild(createElement('span', '', 'Formify Pro'));
+    const closeButton = createElement('button', 'fp-x', '×');
+    header.appendChild(headerTitleWrapper);
+    header.appendChild(closeButton);
 
-    const apiGroup = mk('div', 'fp-group');
-    apiGroup.appendChild(mk('div', 'fp-section', '🔑 API'));
-    apiGroup.appendChild(mk('label', 'fp-label', 'Groq API Key'));
-    const keyInput = mk('input', 'fp-input');
-    keyInput.type = 'password'; keyInput.id = 'fp-key'; keyInput.placeholder = 'gsk_...';
-    keyInput.value = store.get('apiKey') || '';
-    apiGroup.appendChild(keyInput);
-    apiGroup.appendChild(mk('br'));
-    apiGroup.appendChild(mk('label', 'fp-label', 'Model'));
-    const modelSel = mk('select', 'fp-select'); modelSel.id = 'fp-model';
-    [['llama-3.3-70b-versatile', 'Llama 3.3 70B'], ['llama-3.1-70b-versatile', 'Llama 3.1 70B'], ['mixtral-8x7b-32768', 'Mixtral 8x7B']].forEach(([v, t]) => {
-        const o = mk('option', '', t); o.value = v; modelSel.appendChild(o);
+    const body = createElement('div', 'fp-b');
+
+    const apiGroup = createElement('div', 'fp-g');
+    apiGroup.appendChild(createElement('div', 'fp-sec', '🔑 API'));
+    apiGroup.appendChild(createElement('label', 'fp-l', 'Groq API Key'));
+    
+    const apiKeyInput = createElement('input', 'fp-i');
+    apiKeyInput.type = 'password';
+    apiKeyInput.id = 'fp-key';
+    apiKeyInput.placeholder = 'gsk_...';
+    apiKeyInput.value = storageManager.get('apiKey') || '';
+    apiGroup.appendChild(apiKeyInput);
+    apiGroup.appendChild(createElement('br'));
+    
+    apiGroup.appendChild(createElement('label', 'fp-l', 'Model'));
+    const modelSelect = createElement('select', 'fp-s');
+    modelSelect.id = 'fp-model';
+    
+    const models = [
+        { val: 'llama-3.3-70b-versatile', text: 'Llama 3.3 70B' },
+        { val: 'llama-3.1-70b-versatile', text: 'Llama 3.1 70B' },
+        { val: 'mixtral-8x7b-32768', text: 'Mixtral 8x7B' }
+    ];
+    
+    models.forEach(model => {
+        const option = createElement('option', '', model.text);
+        option.value = model.val;
+        modelSelect.appendChild(option);
     });
-    modelSel.value = store.get('model') || 'llama-3.3-70b-versatile';
-    apiGroup.appendChild(modelSel);
+    modelSelect.value = storageManager.get('model') || 'llama-3.3-70b-versatile';
+    apiGroup.appendChild(modelSelect);
+    
     body.appendChild(apiGroup);
-    body.appendChild(mk('div', 'fp-divider'));
+    body.appendChild(createElement('div', 'fp-div'));
 
-    const qGroup = mk('div', 'fp-group');
-    qGroup.appendChild(mk('div', 'fp-section', '📋 Questions'));
-    const badge = mk('div', 'fp-badge', 'Not extracted'); badge.id = 'fp-badge';
-    qGroup.appendChild(badge);
-    const qArea = mk('textarea', 'fp-textarea'); qArea.id = 'fp-q'; qArea.placeholder = 'Click Extract...'; qArea.readOnly = true;
-    qGroup.appendChild(qArea);
-    const extractBtn = mk('button', 'fp-btn fp-btn-blue'); extractBtn.id = 'fp-extract';
-    extractBtn.innerHTML = '📤 Extract';
-    qGroup.appendChild(extractBtn);
-    body.appendChild(qGroup);
-    body.appendChild(mk('div', 'fp-divider'));
+    const questionsGroup = createElement('div', 'fp-g');
+    questionsGroup.appendChild(createElement('div', 'fp-sec', '📋 Questions'));
+    
+    const badgeElement = createElement('div', 'fp-badge', 'Not extracted');
+    badgeElement.id = 'fp-badge';
+    questionsGroup.appendChild(badgeElement);
+    
+    const questionsTextArea = createElement('textarea', 'fp-ta');
+    questionsTextArea.id = 'fp-q';
+    questionsTextArea.placeholder = 'Click Extract...';
+    questionsTextArea.readOnly = true;
+    questionsGroup.appendChild(questionsTextArea);
+    
+    const extractButton = createElement('button', 'fp-btn fp-bp');
+    extractButton.id = 'fp-extract';
+    extractButton.textContent = '📤 Extract';
+    questionsGroup.appendChild(extractButton);
+    
+    body.appendChild(questionsGroup);
+    body.appendChild(createElement('div', 'fp-div'));
 
-    const genGroup = mk('div', 'fp-group');
-    genGroup.appendChild(mk('div', 'fp-section', '🤖 Generate'));
-    const status = mk('div', 'fp-status'); status.id = 'fp-status';
-    genGroup.appendChild(status);
-    const genBtn = mk('button', 'fp-btn fp-btn-blue'); genBtn.id = 'fp-gen';
-    genBtn.innerHTML = '✨ Generate Answers';
-    genGroup.appendChild(genBtn);
-    body.appendChild(genGroup);
-    body.appendChild(mk('div', 'fp-divider'));
+    const generateGroup = createElement('div', 'fp-g');
+    generateGroup.appendChild(createElement('div', 'fp-sec', '🤖 Generate'));
+    
+    const statusDiv = createElement('div', 'fp-st');
+    statusDiv.id = 'fp-st';
+    generateGroup.appendChild(statusDiv);
+    
+    const generateButton = createElement('button', 'fp-btn fp-bp');
+    generateButton.id = 'fp-gen';
+    generateButton.textContent = '✨ Generate Answers';
+    generateGroup.appendChild(generateButton);
+    
+    body.appendChild(generateGroup);
+    body.appendChild(createElement('div', 'fp-div'));
 
-    const fillGroup = mk('div', 'fp-group');
-    fillGroup.appendChild(mk('div', 'fp-section', '✅ Fill'));
-    const aArea = mk('textarea', 'fp-textarea'); aArea.id = 'fp-a'; aArea.placeholder = 'Answers JSON...';
-    fillGroup.appendChild(aArea);
-    const fillBtn = mk('button', 'fp-btn fp-btn-green'); fillBtn.id = 'fp-fill';
-    fillBtn.innerHTML = '🚀 Fill Form';
-    fillGroup.appendChild(fillBtn);
+    const fillGroup = createElement('div', 'fp-g');
+    fillGroup.appendChild(createElement('div', 'fp-sec', '✅ Fill'));
+    
+    const answersTextArea = createElement('textarea', 'fp-ta');
+    answersTextArea.id = 'fp-a';
+    answersTextArea.placeholder = 'Answers JSON...';
+    fillGroup.appendChild(answersTextArea);
+    
+    const fillButton = createElement('button', 'fp-btn fp-bg');
+    fillButton.id = 'fp-fill';
+    fillButton.textContent = '🚀 Fill Form';
+    fillGroup.appendChild(fillButton);
+    
     body.appendChild(fillGroup);
 
-    wrap.appendChild(head);
-    wrap.appendChild(body);
-    document.body.appendChild(wrap);
-};
+    wrapper.appendChild(header);
+    wrapper.appendChild(body);
+    document.body.appendChild(wrapper);
 
-const showStatus = (msg, type) => {
-    const el = document.getElementById('fp-status');
-    el.className = `fp-status on ${type}`;
-    el.textContent = msg;
-    if (type === 's') setTimeout(() => { el.className = 'fp-status'; el.textContent = ''; }, 4000);
-};
+    apiKeyInput.addEventListener('input', (e) => storageManager.set('apiKey', e.target.value));
+    modelSelect.addEventListener('change', (e) => storageManager.set('model', e.target.value));
+    closeButton.addEventListener('click', () => wrapper.classList.remove('on'));
 
-let questions = [];
-
-const bindEvents = () => {
-    const wrap = document.querySelector('.fp-wrap');
-
-    document.getElementById('fp-key').addEventListener('input', e => store.set('apiKey', e.target.value));
-    document.getElementById('fp-model').addEventListener('change', e => store.set('model', e.target.value));
-    document.querySelector('.fp-close').addEventListener('click', () => wrap.classList.remove('on'));
-
-    document.getElementById('fp-extract').addEventListener('click', () => {
+    extractButton.addEventListener('click', () => {
         try {
-            questions = parseQuestions();
-            document.getElementById('fp-badge').textContent = `${questions.length} questions found`;
-            document.getElementById('fp-q').value = JSON.stringify(
-                questions.map(({ _aria, ...rest }) => rest), null, 2
-            );
-            showStatus(`✓ ${questions.length} questions extracted`, 's');
-        } catch (e) {
-            showStatus('✗ ' + e.message, 'e');
+            currentExtractedQuestions = parseQuestions();
+            document.getElementById('fp-badge').textContent = `${currentExtractedQuestions.length} questions found`;
+            const displayData = currentExtractedQuestions.map(({ _aria, _container, ...rest }) => rest);
+            document.getElementById('fp-q').value = JSON.stringify(displayData, null, 2);
+            showStatusMessage(`✓ ${currentExtractedQuestions.length} extracted`, 's');
+        } catch (error) {
+            showStatusMessage('✗ ' + error.message, 'e');
         }
     });
 
-    document.getElementById('fp-gen').addEventListener('click', async () => {
-        if (!questions.length) return showStatus('⚠ Extract first', 'w');
-        if (!store.get('apiKey')) return showStatus('⚠ Enter API key', 'w');
-
-        const btn = document.getElementById('fp-gen');
-        btn.disabled = true;
-        btn.innerHTML = '<div class="fp-spin"></div> Generating...';
-        showStatus('⏳ Thinking...', 'i');
-
+    generateButton.addEventListener('click', async () => {
+        if (!currentExtractedQuestions.length) return showStatusMessage('⚠ Extract first', 'w');
+        if (!storageManager.get('apiKey')) return showStatusMessage('⚠ Enter API key', 'w');
+        
+        generateButton.disabled = true;
+        
+        generateButton.textContent = '';
+        generateButton.appendChild(createElement('div', 'fp-spin'));
+        generateButton.appendChild(document.createTextNode(' Generating...'));
+        
+        showStatusMessage('⏳ Thinking...', 'i');
+        
         try {
-            const raw = await callGroq(questions);
-            const answers = parseResponse(raw, questions.length);
-            document.getElementById('fp-a').value = JSON.stringify(answers, null, 2);
-            showStatus(`✓ ${answers.length} answers ready`, 's');
-        } catch (e) {
-            showStatus('✗ ' + e.message, 'e');
+            const rawResponse = await callGroqAPI(currentExtractedQuestions);
+            const parsedAnswers = parseAIResponse(rawResponse, currentExtractedQuestions.length);
+            document.getElementById('fp-a').value = JSON.stringify(parsedAnswers, null, 2);
+            showStatusMessage(`✓ ${parsedAnswers.length} answers ready`, 's');
+        } catch (error) {
+            showStatusMessage('✗ ' + error.message, 'e');
         } finally {
-            btn.disabled = false;
-            btn.innerHTML = '✨ Generate Answers';
+            generateButton.disabled = false;
+            generateButton.textContent = '✨ Generate Answers';
         }
     });
 
-    document.getElementById('fp-fill').addEventListener('click', () => {
-        const raw = document.getElementById('fp-a').value;
-        if (!raw) return showStatus('⚠ No answers', 'w');
+    fillButton.addEventListener('click', () => {
+        const rawAnswers = document.getElementById('fp-a').value;
+        if (!rawAnswers) return showStatusMessage('⚠ No answers', 'w');
+        
         try {
-            const answers = JSON.parse(raw);
-            const filled = autoFill(questions, answers);
-            const total = questions.length;
-            const missed = total - filled;
-            showStatus(
-                missed === 0 ? `✓ All ${filled} filled` : `⚠ ${filled}/${total} filled — ${missed} missed`,
-                missed === 0 ? 's' : 'w'
-            );
-        } catch (e) {
-            showStatus('✗ ' + e.message, 'e');
+            const answersObj = JSON.parse(rawAnswers);
+            const fillCount = executeAutoFill(currentExtractedQuestions, answersObj);
+            const missedCount = currentExtractedQuestions.length - fillCount;
+            
+            if (missedCount === 0) {
+                showStatusMessage(`✓ All ${fillCount} filled`, 's');
+            } else {
+                showStatusMessage(`⚠ ${fillCount}/${currentExtractedQuestions.length} — ${missedCount} missed`, 'w');
+            }
+        } catch (error) {
+            showStatusMessage('✗ ' + error.message, 'e');
         }
     });
 
-    let dragging = false, ox, oy;
-    document.querySelector('.fp-head').addEventListener('mousedown', e => {
-        dragging = true;
-        ox = e.clientX - wrap.offsetLeft;
-        oy = e.clientY - wrap.offsetTop;
+    let isDragging = false;
+    let offsetX, offsetY;
+    
+    header.addEventListener('mousedown', (e) => {
+        isDragging = true;
+        offsetX = e.clientX - wrapper.offsetLeft;
+        offsetY = e.clientY - wrapper.offsetTop;
     });
-    document.addEventListener('mousemove', e => {
-        if (!dragging) return;
+    
+    document.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
         e.preventDefault();
-        wrap.style.left = Math.max(0, Math.min(e.clientX - ox, innerWidth - wrap.offsetWidth)) + 'px';
-        wrap.style.top = Math.max(0, Math.min(e.clientY - oy, innerHeight - wrap.offsetHeight)) + 'px';
-        wrap.style.right = 'auto';
+        const newX = Math.max(0, Math.min(e.clientX - offsetX, window.innerWidth - wrapper.offsetWidth));
+        const newY = Math.max(0, Math.min(e.clientY - offsetY, window.innerHeight - wrapper.offsetHeight));
+        wrapper.style.cssText += `;left:${newX}px;top:${newY}px;right:auto`;
     });
-    document.addEventListener('mouseup', () => { dragging = false; });
-
-    document.addEventListener('keydown', e => {
-        if (e.altKey && e.key.toLowerCase() === 'k') { e.preventDefault(); wrap.classList.toggle('on'); }
-        if (e.key === 'Escape' && wrap.classList.contains('on')) wrap.classList.remove('on');
+    
+    document.addEventListener('mouseup', () => {
+        isDragging = false;
     });
-};
 
-(function init() {
-    buildUI();
-    bindEvents();
+    document.addEventListener('keydown', (e) => {
+        if (e.altKey && e.key.toLowerCase() === 'k') {
+            e.preventDefault();
+            wrapper.classList.toggle('on');
+        }
+        if (e.key === 'Escape' && wrapper.classList.contains('on')) {
+            wrapper.classList.remove('on');
+        }
+    });
+
     setTimeout(() => {
-        if (!store.get('apiKey')) {
-            document.querySelector('.fp-wrap').classList.add('on');
-            showStatus('👋 Enter your Groq API key', 'i');
+        if (!storageManager.get('apiKey')) {
+            wrapper.classList.add('on');
+            showStatusMessage('👋 Enter your Groq API key', 'i');
         }
     }, 800);
-})();
+};
+
+initializeApp();
